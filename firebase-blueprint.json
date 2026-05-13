@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "Assignment": {
+      "title": "Assignment",
+      "description": "A decoded assignment instructions set for a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the student who created this." },
+        "originalInstructions": { "type": "string", "description": "The raw instructions provided by the user." },
+        "actualGoal": { "type": "string", "description": "The core objective in plain English." },
+        "steps": { "type": "array", "items": { "type": "string" }, "description": "Step-by-step tasks." },
+        "estimatedTime": { "type": "string", "description": "Estimated completion time." },
+        "rubricItems": { "type": "array", "items": { "type": "string" }, "description": "The original checklist items." },
+        "checkedItems": { "type": "array", "items": { "type": "string" }, "description": "The items the user has checked off." },
+        "completed": { "type": "boolean", "description": "Whether the user finished the whole assignment." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "originalInstructions", "actualGoal", "steps", "estimatedTime", "rubricItems", "completed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "assignments/{assignmentId}": {
+      "schema": "Assignment",
+      "description": "Collection of decoded student assignments."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Assignment Decoder",
+  "description": "Translates complex assignment instructions into clear tasks, rubrics, and estimated completion times using AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidAssignment(data) {
+      return data.userId is string &&
+             data.userId.size() <= 128 &&
+             data.originalInstructions is string &&
+             data.originalInstructions.size() <= 20000 &&
+             data.actualGoal is string &&
+             data.actualGoal.size() <= 5000 &&
+             data.steps is list &&
+             data.steps.size() <= 100 &&
+             data.estimatedTime is string &&
+             data.rubricItems is list &&
+             data.rubricItems.size() <= 100 &&
+             data.checkedItems is list &&
+             data.completed is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    match /assignments/{assignmentId} {
+      allow create: if isSignedIn() && 
+                    isValidAssignment(request.resource.data) &&
+                    request.resource.data.userId == request.auth.uid &&
+                    request.resource.data.createdAt == request.time;
+      
+      allow read, delete: if isOwner(resource.data.userId);
+
+      allow update: if isOwner(resource.data.userId) &&
+                    isValidAssignment(request.resource.data) &&
+                    request.resource.data.userId == resource.data.userId &&
+                    request.resource.data.createdAt == resource.data.createdAt &&
+                    (
+                      // Action: Toggle checklist items or mark completed
+                      request.resource.data.diff(resource.data).affectedKeys().hasAny(['checkedItems', 'completed', 'updatedAt']) &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkedItems', 'completed', 'updatedAt'])
+                    );
+    }
+  }
+}
